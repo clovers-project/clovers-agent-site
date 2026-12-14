@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>快速开始 · Clovers Agent</title>
+  <script>
+    const steps = {
+      prepare: '安装环境',
+      entry: '创建宿主入口',
+      configure: '配置模型与消息准入',
+      run: '启动并验证',
+      next: '下一步',
+    };
+    const id = location.hash.slice(1);
+    location.replace('/docs/quickstart/' + (Object.hasOwn(steps, id) ? '#' + steps[id] : ''));
+  </script>
+  <a href="/docs/quickstart/">打开快速开始</a>
+</html>

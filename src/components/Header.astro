@@ -1,0 +1,85 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+
+const { hasSidebar, entry } = Astro.locals.starlightRoute;
+const links = [
+  { label: '首页', href: '/', current: entry.id === '' },
+  { label: '快速开始', href: '/docs/quickstart/', current: entry.id === 'docs/quickstart' },
+  { label: '使用文档', href: '/docs/', current: hasSidebar && entry.id !== 'docs/quickstart' },
+];
+---
+
+<div class:list={['navbar', { wide: hasSidebar }]}>
+  <a class="brand" href="/" aria-label="Clovers Agent 首页">
+    <img src="/assets/brand/wordmark.svg" alt="clovers agent" width="174" height="45" />
+  </a>
+  <nav aria-label="主导航">
+    {links.map(({ href, label, current }) => (
+      <a href={href} aria-current={current ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+  <Search />
+  <div class="actions">
+    <SocialIcons />
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .navbar, nav, .actions {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  .navbar {
+    gap: 1.5rem;
+    max-width: var(--home-width);
+    margin: auto;
+  }
+  .wide { max-width: none; }
+  .brand { display: flex; margin-right: auto; }
+  .brand img { width: 11.75rem; height: auto; }
+  :global([data-theme='dark']) .brand img { filter: brightness(0) invert(1); }
+  nav { gap: 2rem; margin-right: 1rem; }
+  nav a {
+    font-size: .95rem;
+    font-weight: 550;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a:hover, nav [aria-current] { color: var(--sl-color-text-accent); }
+  nav [aria-current] { font-weight: 700; }
+  .actions { gap: 1.1rem; color: var(--sl-color-white); }
+  .actions :global(a) { display: flex; color: inherit; }
+  .actions :global(a:hover) { color: var(--sl-color-text-accent); }
+  .actions :global(label) { --sl-label-icon-size: 1.2rem; }
+  .actions :global(select) { width: 2.25rem; padding-inline: 0; opacity: 0; }
+  .actions :global(svg) { font-size: 1.2rem; }
+  .actions :global(label:focus-within) { outline: 2px solid var(--sl-color-text-accent); }
+  .actions :global(.caret) { display: none; }
+  @media (min-width: 50rem) {
+    .navbar :global(button[data-open-modal]) {
+      width: clamp(9rem, 15vw, 14rem);
+      background: var(--sl-color-bg-sidebar);
+      border-color: var(--line);
+      color: var(--muted);
+      border-radius: .65rem;
+    }
+    .navbar :global(button[data-open-modal]:hover) { border-color: var(--sl-color-text-accent); }
+  }
+  @media (max-width: 60rem) {
+    nav { gap: 1.25rem; margin: 0; }
+    .navbar { gap: 1rem; }
+  }
+  @media (max-width: 49.99rem) {
+    .wide .actions, .wide nav, nav a:first-child { display: none; }
+    .actions { gap: .5rem; }
+    .brand img { width: 10rem; }
+  }
+  @media (max-width: 37rem) {
+    nav { display: none; }
+  }
+</style>

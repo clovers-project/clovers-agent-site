@@ -1,0 +1,82 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import '../styles/home.css';
+
+const flow = [
+  { title: '聊天平台', text: '群聊、私聊或控制台', icon: 'comment-alt', href: '/docs/configuration/#群聊准入' },
+  { title: 'Clovers 宿主', text: '接收事件，适配平台', icon: 'server', href: '/docs/#一条消息如何被处理' },
+  { title: 'Agent 后端', text: '管理会话，选择场景', icon: 'agent', href: '/docs/sessions/' },
+  { title: '模型与工具', text: '生成回复，执行任务', icon: 'puzzle', href: '/docs/extensions/' },
+] as const;
+
+const guides = [
+  { title: '连接模型与聊天平台', text: '设置兼容的模型接口，选择宿主，指定允许机器人参与的群聊。', href: '/docs/configuration/' },
+  { title: '管理会话与记忆', text: '了解定向回复、续聊和主动插话，调整历史摘要、角色设定和聊天风格。', href: '/docs/sessions/' },
+  { title: '添加工具与 Skill', text: '按需启用文件工作区、联网搜索和子代理，或编写自己的 Python 插件。', href: '/docs/extensions/' },
+  { title: '让聊天更有生活气息', text: '召回历史话题、维护用户画像、生成和编辑图片，或用贴纸和语音回复。', href: '/docs/extensions/#生活化扩展' },
+  { title: '接入市场分析', text: '查询证券行情、比较多只股票的相对强弱，生成个股分析和新闻研究报告。', href: '/docs/extensions/#市场分析' },
+];
+---
+
+<div class="home">
+  <section class="meadow">
+    <div class="wrap intro">
+      <div class="copy">
+        <p class="eyebrow"><span></span>Clovers 生态 · 异步对话后端</p>
+        <h1 id="_top">Clovers <em>Agent</em></h1>
+        <p class="tagline">会回应，也会认真思考。</p>
+        <p class="summary">为你的 Clovers 宿主接入会话、记忆与工具调用，<br />让 Agent 在熟悉的聊天平台里完成任务。</p>
+        <div class="buttons">
+          <a class="start" href="/docs/quickstart/">快速开始 <Icon name="right-arrow" size="1.25rem" /></a>
+          <a href="/docs/"><Icon name="open-book" size="1.2rem" />阅读文档</a>
+        </div>
+        <p class="requirements"><span>Python 3.12+</span><span>OpenAI 兼容接口</span><span>MIT 开源</span></p>
+      </div>
+      <div aria-hidden="true" class="illustration">
+        <img fetchpriority="high" src="/assets/brand/mascot.webp" width="1024" height="1024" alt="" />
+        <i></i><i></i><i></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap architecture" id="about">
+    <h2>一条消息的旅程</h2>
+    <div class="flow">
+      {flow.map(({ title, text, icon, href }, index) => (
+        <>
+          {index !== 0 && <div aria-hidden="true" class="connector"></div>}
+          <a href={href}>
+            <span class="flow-icon">
+              {icon === 'agent' ? <img width="44" height="44" alt="" src="/assets/brand/default.svg" /> : <Icon name={icon} size="1.65rem" />}
+            </span>
+            <div><h3>{title}</h3><p>{text}</p></div>
+          </a>
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap guides">
+    <div>
+      <img alt="" width="80" height="80" src="/assets/brand/coding.svg" loading="lazy" />
+      <h2>接入与扩展</h2>
+      <p>从本地控制台的第一条回复开始。</p>
+      <a href="/docs/quickstart/">运行本地示例 <Icon name="right-arrow" /></a>
+    </div>
+    <div>
+      {guides.map(({ title, text, href }) => (
+        <a class="guide" href={href}>
+          <div><h3>{title}</h3><p>{text}</p></div>
+          <Icon name="right-arrow" size="1.35rem" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <footer class="wrap">
+    <span>Clovers Agent · MIT</span>
+    <a href="/docs/faq/">常见问题</a>
+    <a href="/docs/#文档来源">文档来源</a>
+    <a href="/docs/#相关项目">相关项目</a>
+  </footer>
+</div>

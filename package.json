@@ -1,0 +1,15 @@
+{
+  "name": "clovers-agent-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build --force",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "astro": "^7.5.1"
+  }
+}

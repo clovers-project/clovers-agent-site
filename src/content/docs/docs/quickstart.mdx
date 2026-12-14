@@ -1,0 +1,104 @@
+---
+title: 快速开始
+description: 用 uv 安装 Clovers Agent 和 console 宿主，配置模型，在本地收到第一条回复。
+---
+
+import { Tabs, TabItem, Code } from '@astrojs/starlight/components';
+import bot from '../../../../public/examples/bot.py?raw';
+import config from '../../../../public/examples/clovers.toml?raw';
+
+这篇教程使用 Python 3.12 和 console 宿主。开始前，请准备一个兼容 OpenAI Chat Completions、支持 **function tool calling** 的模型接入点，以及模型名和 API Key。
+
+## 安装环境
+
+使用 uv 管理 Python 和依赖。如果已经安装 uv，可以直接检查版本。
+
+<Tabs>
+  <TabItem label="Windows · PowerShell">
+    ```powershell
+    winget install --id=astral-sh.uv -e
+    ```
+  </TabItem>
+  <TabItem label="macOS / Linux">
+    ```bash
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```
+  </TabItem>
+</Tabs>
+
+重新打开终端，检查 uv 是否可用。其他安装方式见 [uv 安装指南](https://docs.astral.sh/uv/getting-started/installation/)。
+
+```sh
+uv --version
+```
+
+### 创建项目并安装依赖
+
+在你希望存放机器人的目录执行以下命令。
+
+```sh
+uv python install 3.12
+uv init --bare --python ">=3.12,<4.0" clovers-bot
+cd clovers-bot
+uv python pin 3.12
+uv add clovers-agent "clovers-client[console]"
+```
+
+`uv python pin` 固定当前项目使用的解释器版本。`uv add` 从 PyPI 安装依赖，并管理 `.venv` 和 `uv.lock`。后续命令都在 `clovers-bot` 目录中执行。
+
+换机器时，将 `pyproject.toml`、`uv.lock` 和项目文件一起复制过去，运行 `uv sync` 恢复依赖环境。详见 [uv 项目管理指南](https://docs.astral.sh/uv/guides/projects/)。
+
+:::note[首次启动需要句向量模型]
+核心先打开 SQLite 数据库，再加载句向量模型。请确保数据目录可写。首次使用默认模型 `BAAI/bge-small-zh-v1.5` 时需要下载模型，离线使用前请准备好[本地模型与缓存](/docs/configuration/#数据目录与句向量)。
+:::
+
+## 创建宿主入口
+
+在 `pyproject.toml` 旁创建 `bot.py`。这段代码启动 [console 宿主](https://github.com/clovers-project/clovers-project.github.io/blob/master/docs/clovers-client.md)，由它加载 Agent 插件并提供本地 HTTP 和 WebSocket 服务。
+
+<Code code={bot.trimEnd()} lang="python" title="bot.py" />
+
+<a href="/examples/bot.py" download>下载 bot.py ↓</a>
+
+## 配置模型与消息准入
+
+在 `bot.py` 旁手动创建 `clovers.toml`。复制下面的配置，替换 `url`、`model` 和 `api_key`。
+
+<Code code={config.trimEnd()} lang="toml" title="clovers.toml" />
+
+<a href="/examples/clovers.toml" download>下载 clovers.toml ↓</a>
+
+| 配置位置 | 作用 |
+| --- | --- |
+| `[clovers].plugins` | 宿主加载核心模块 `clovers_agent`。 |
+| `[clovers_agent].plugins` | 核心加载工具扩展。先留空，验证基本对话。 |
+| `plugin_dirs` 和 `skill_dirs` | 本例关闭默认的本地工具与 Skill 扫描，包括用户目录 `~/.agents/skills`。 |
+| `api.url` | 填写 API 根路径，例如以 `/v1` 结尾。核心会追加 `/chat/completions`。 |
+| `check.console_mode` | 在名单为空时放行所有事件，包括私聊。控制台由宿主创建。 |
+
+:::caution[保护本地配置]
+请勿将含有 API Key 的配置提交到公开仓库。默认准入规则会拒绝全部消息。接入真实群聊前，请将本例的 `console_mode` 改成[群聊准入规则](/docs/configuration/#群聊准入)。
+:::
+
+## 启动并验证
+
+确认当前目录下同时有 `pyproject.toml`、`bot.py` 和 `clovers.toml`，然后启动宿主。
+
+```sh
+uv run bot.py
+```
+
+打开 [本地控制台](http://127.0.0.1:11000/)，@ 机器人，或用昵称开头发送这句话。
+
+> 小叶子你好，介绍一下你自己。
+
+看到模型回复，就说明从宿主到模型的调用已经跑通。普通私聊不会自动被当作定向消息。按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停止宿主，修改配置后重新启动。
+
+## 下一步
+
+- [接入聊天平台](/docs/configuration/#群聊准入)，设置允许使用机器人的群。
+- [启用工具集](/docs/extensions/)，按需添加文件、联网、Docker 和子代理。
+- [调整续聊和主动插话](/docs/sessions/#续聊与主动插话)，了解机器人何时会回应没有 @ 的消息。
+- [安装生活化扩展](/docs/extensions/#生活化扩展)，启用历史召回、用户画像、图片编辑和语音。
+- [接入市场分析](/docs/extensions/#市场分析)，查询证券行情、比较多只股票并生成研究报告。
+- 如果没有收到回复，可按[常见问题](/docs/faq/)检查宿主日志、配置和定向消息。

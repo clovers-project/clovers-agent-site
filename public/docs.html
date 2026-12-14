@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>使用文档 · Clovers Agent</title>
+  <script>
+    const sections = {
+      models: 'configuration/#模型接入点',
+      platforms: 'configuration/#群聊准入',
+      sessions: 'sessions/',
+      memory: 'sessions/#记忆与数据目录',
+      toolkit: 'extensions/',
+      life: 'extensions/#生活化扩展',
+      extensions: 'extensions/#编写插件与-skill',
+      troubleshooting: 'faq/',
+      sources: '#文档来源',
+      related: '#相关项目',
+    };
+    const id = location.hash.slice(1);
+    location.replace('/docs/' + (Object.hasOwn(sections, id) ? sections[id] : ''));
+  </script>
+  <a href="/docs/">打开使用文档</a>
+</html>
