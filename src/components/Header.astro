@@ -2,6 +2,13 @@
 import Search from '@astrojs/starlight/components/Search.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import { Icon } from '@astrojs/starlight/components';
+
+const themes = [
+  { value: 'light', label: '浅色', icon: 'sun' },
+  { value: 'dark', label: '深色', icon: 'moon' },
+  { value: 'auto', label: '跟随系统', icon: 'laptop' },
+] as const;
 
 const { hasSidebar, entry } = Astro.locals.starlightRoute;
 const links = [
@@ -23,9 +30,60 @@ const links = [
   <Search />
   <div class="actions">
     <SocialIcons />
-    <ThemeSelect />
+    <div hidden><ThemeSelect /></div>
+    <details class="theme-picker">
+      <summary aria-label="选择主题" title="选择主题">
+        {themes.map(({ value, icon }) => (
+          <span data-theme-icon={value}><Icon name={icon} size="1.2rem" /></span>
+        ))}
+      </summary>
+      <div class="choices" role="group" aria-label="外观">
+        {themes.map(({ value, label, icon }) => (
+          <button type="button" value={value}>
+            <Icon name={icon} size="1.1rem" />{label}
+            <Icon name="approve-check" class="check" size="1.1rem" />
+          </button>
+        ))}
+      </div>
+    </details>
   </div>
 </div>
+
+<script>
+  const picker = document.querySelector<HTMLDetailsElement>('.theme-picker')!;
+  const trigger = picker.querySelector('summary')!;
+  const select = document.querySelector<HTMLSelectElement>('.actions select')!;
+  const choices = picker.querySelectorAll('button');
+
+  function syncTheme() {
+    for (const button of choices) {
+      button.setAttribute('aria-pressed', String(button.value === select.value));
+    }
+  }
+
+  for (const button of choices) {
+    button.addEventListener('click', () => {
+      // Keep Starlight responsible for persistence and system preference changes.
+      select.value = button.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      picker.open = false;
+      trigger.focus({ preventScroll: true });
+    });
+  }
+  picker.addEventListener('toggle', syncTheme);
+  picker.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      picker.open = false;
+      trigger.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!picker.contains(event.target as Node)) picker.open = false;
+  });
+  document.addEventListener('focusin', (event) => {
+    if (!picker.contains(event.target as Node)) picker.open = false;
+  });
+</script>
 
 <style>
   .navbar, nav, .actions {
@@ -55,11 +113,52 @@ const links = [
   .actions { gap: 1.1rem; color: var(--sl-color-white); }
   .actions :global(a) { display: flex; color: inherit; }
   .actions :global(a:hover) { color: var(--sl-color-text-accent); }
-  .actions :global(label) { --sl-label-icon-size: 1.2rem; }
-  .actions :global(select) { width: 2.25rem; padding-inline: 0; opacity: 0; }
-  .actions :global(svg) { font-size: 1.2rem; }
-  .actions :global(label:focus-within) { outline: 2px solid var(--sl-color-text-accent); }
-  .actions :global(.caret) { display: none; }
+  .actions :global(a svg) { font-size: 1.2rem; }
+  .theme-picker { position: relative; }
+  summary, .choices button {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-radius: .55rem;
+    transition: background-color .15s, color .15s;
+  }
+  summary { justify-content: center; width: 2.5rem; height: 2.5rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary span { display: none; }
+  .actions:has(:global(option[value='light']:checked)) [data-theme-icon='light'],
+  .actions:has(:global(option[value='dark']:checked)) [data-theme-icon='dark'],
+  .actions:has(:global(option[value='auto']:checked)) [data-theme-icon='auto'] { display: flex; }
+  .choices {
+    position: absolute;
+    inset: calc(100% + .5rem) 0 auto auto;
+    width: 10rem;
+    padding: .35rem;
+    background: var(--sl-color-bg-nav);
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    box-shadow: 0 10px 30px #062e201a, 0 2px 6px #062e200d;
+  }
+  .choices button {
+    width: 100%;
+    gap: .65rem;
+    padding: .65rem .75rem;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  .choices button + button { margin-top: .15rem; }
+  .choices :global(.check) { margin-left: auto; visibility: hidden; }
+  .choices [aria-pressed='true'] :global(.check) { visibility: visible; }
+  .choices button:hover { background: var(--sl-color-gray-6); }
+  summary:hover, details[open] summary, .choices button[aria-pressed='true'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    font-weight: 650;
+  }
+  .theme-picker :focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
   @media (min-width: 50rem) {
     .navbar :global(button[data-open-modal]) {
       width: clamp(9rem, 15vw, 14rem);
